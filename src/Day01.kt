@@ -1,21 +1,31 @@
 fun main() {
-    fun part1(input: List<String>): Int {
-        return input.size
-    }
+    
+    val rawInput = readInput("Day01")
+    
+    val numberFrequencies =
+        rawInput
+            .map { it.toInt() }
+            .groupingBy { it }
+            .eachCount()
+            .map { it.value to it.key }
+            .sortedBy { it.first }
+            .map { it.second }
 
-    fun part2(input: List<String>): Int {
-        return input.size
-    }
 
-    // Test if implementation meets criteria from the description, like:
-    check(part1(listOf("test_input")) == 1)
+    // multiply 3 most frequent numbers
+    val part1 = numberFrequencies
+        .takeLast(3)
+        .reduce { acc, i -> acc * i }
+            
+    // multiply 3 least frequent numbers   
+    val part2 = numberFrequencies
+        .take(3)
+        .reduce { acc, i -> acc * i }
+    
+    
+    println("Part 1: $part1")    
+    println("Part 2: $part2")
 
-    // Or read a large test input from the `src/Day01_test.txt` file:
-    val testInput = readInput("Day01_test")
-    check(part1(testInput) == 1)
-
-    // Read the input from the `src/Day01.txt` file.
-    val input = readInput("Day01")
-    part1(input).println()
-    part2(input).println()
+    assert(part1 == 57062816)
+    assert(part2 == 163021374)
 }
