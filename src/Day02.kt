@@ -1,63 +1,47 @@
-import java.util.Collections
+import kotlin.collections.component1
+import kotlin.collections.component2
+import kotlin.text.first
+import kotlin.text.last
+import kotlin.text.windowed
+
+const val WAYPOINTS = "roygbv"
 
 fun main() {
-    
-    val rawInput = readInput("Day02")[0].toCharArray().toList()
-    println("rawInput: $rawInput")
-    
-    val waypoints = ("roygbv").toCharArray().toMutableList()
-    
-    
-    var total = 0
-    var stack = ArrayDeque(rawInput)
-    while (stack.isNotEmpty()) {
-        val nextColor = stack.removeFirst()
-        total += goToNextColor(nextColor, waypoints)
-        //println("nextColor: $nextColor, waypoints: $waypoints, $total")
-    }
-    
-    
-    
-    println("total: $total")
-    
-    // part 2
-    
-    val part2 = rawInput.groupingBy { it }.eachCount().map{ it.key to it.value }.toMap()
-    println("part2: $part2")
-    
 
-    
-    
-    val part2input = ("r"+ "oygbv".reversed())
-        .map { it.toString().repeat(part2[it]?:0) }
+    val rawInput = readInput("Day02")[0]
+
+    val unsortedTransitions = "r$rawInput"
+
+    val part1 = calculateTotal(unsortedTransitions)
+
+    val sortedTransitions = "r" + rawInput
+        .toList()
+        .sortedBy { char -> ("r" + WAYPOINTS.drop(1).reversed()).indexOf(char) }
         .joinToString("")
-    println("part2 input: $part2input")
 
-    total = 0
-    stack = ArrayDeque(part2input.toCharArray().toList())
-    val waypoints2 = ("roygbv").toCharArray().toMutableList()
-    while (stack.isNotEmpty()) {
-        val nextColor = stack.removeFirst()
-        total += goToNextColor(nextColor, waypoints2)
-        //println("nextColor: $nextColor, waypoints: $waypoints2, $total")
-    }
-    
-    
-    
-    println("total: $total")
-    
-//    println("Part 1: $part1")    
-//    println("Part 2: $part2")
-//
-//    assert(part1 == 57062816)
-//    assert(part2 == 163021374)
+
+    val part2 = calculateTotal(sortedTransitions)
+
+    println("Part1: $part1")
+    println("Part2: $part2")
+
+    assert(part1 == 3415)
+    assert(part2 == 5467)
+
+
 }
-fun goToNextColor(color: Char, waypoints: MutableList<Char>): Int {
-    var count = 0
-    while (true){
-            Collections.rotate(waypoints, -1)
-            count++
-        if (waypoints[0] == color) break
-        }
-    return count
-    }
+private fun calculateDistance(transition: Pair<Char, Char>, waypoints: String = WAYPOINTS): Int {
+    val (first, second) = transition
+    val distance = waypoints.indexOf(second) - waypoints.indexOf(first)
+    if (distance <= 0) return distance + waypoints.length
+    return distance
+}
+
+private fun calculateTotal(transitions: CharSequence) =
+    transitions
+        .windowed(2)
+        .map{ it.first() to it.last() }
+        .groupingBy { it }
+        .eachCount()
+        .map{ (transition, count) -> count * calculateDistance(transition) }
+        .sum()
