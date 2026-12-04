@@ -3,13 +3,17 @@ fun main() {
 
     
     val part1 = barCodes
-        .sumOf {  findMinimum(it)}
-    
-    
+        .sumOf {  findMinimum(it.trimEnd('?'))}
     
     println("Part 1: $part1")
 
+    val part2 = minimum(barCodes.joinToString(separator = "").trimEnd('?'))
+
+    println("Part 2: $part2")
+
+
     assert(part1 == 8039)
+    assert(part2 == 1765)
     
 
 }
@@ -44,4 +48,22 @@ private fun permutation(code: String, letters: Set<Char>, permutations: Set<Stri
         }
         .toSet()
     
+}
+
+private fun minimum(code: String): Int {
+    for (size in 1..code.length) {
+        val chunks = code.chunked(size)
+        val positions = (0 until size ).map{ pos ->
+        //for (pos in 0 until size) {
+            val test = chunks
+                .map{chunk -> if (chunk.length == size ) chunk[pos] else '?'}.toSet() - '?'
+            //println(test)
+            test.size
+    }
+        if (positions.all {it <= 1}) return size
+
+    
+    }
+    
+    return code.length
 }
