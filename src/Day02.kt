@@ -7,18 +7,18 @@ import kotlin.text.windowed
 const val WAYPOINTS = "roygbv"
 
 fun main() {
-
     val rawInput = readInput("Day02")[0]
 
     val unsortedTransitions = "r$rawInput"
 
     val part1 = calculateTotal(unsortedTransitions)
 
-    val sortedTransitions = "r" + rawInput
-        .toList()
-        .sortedBy { char -> ("r" + WAYPOINTS.drop(1).reversed()).indexOf(char) }
-        .joinToString("")
-
+    val sortedTransitions =
+        "r" +
+            rawInput
+                .toList()
+                .sortedBy { char -> ("r" + WAYPOINTS.drop(1).reversed()).indexOf(char) }
+                .joinToString("")
 
     val part2 = calculateTotal(sortedTransitions)
 
@@ -27,10 +27,12 @@ fun main() {
 
     assert(part1 == 3415)
     assert(part2 == 5467)
-
-
 }
-private fun calculateDistance(transition: Pair<Char, Char>, waypoints: String = WAYPOINTS): Int {
+
+private fun calculateDistance(
+    transition: Pair<Char, Char>,
+    waypoints: String = WAYPOINTS,
+): Int {
     val (first, second) = transition
     val distance = waypoints.indexOf(second) - waypoints.indexOf(first)
     if (distance <= 0) return distance + waypoints.length
@@ -40,8 +42,8 @@ private fun calculateDistance(transition: Pair<Char, Char>, waypoints: String = 
 private fun calculateTotal(transitions: CharSequence) =
     transitions
         .windowed(2)
-        .map{ it.first() to it.last() }
+        .map { it.first() to it.last() }
         .groupingBy { it }
         .eachCount()
-        .map{ (transition, count) -> count * calculateDistance(transition) }
+        .map { (transition, count) -> count * calculateDistance(transition) }
         .sum()
